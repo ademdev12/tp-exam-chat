@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Chat</title>
+  <style>
+    body { font-family: sans-serif; max-width: 600px; margin: auto; }
+    #messages { border: 1px solid #ccc; padding: 10px; height: 300px; overflow-y: auto; }
+  </style>
+</head>
+<body>
+
+<h2>Chat</h2>
+
+<input id="author" placeholder="Pseudo" /><br><br>
+<div id="messages"></div><br>
+
+<input id="content" placeholder="Message" />
+<button onclick="send()">Envoyer</button>
+
+<script>
+const backend = "http://localhost:3001";
+
+
+  async function load() {
+    const res = await fetch(backend + "/api/messages");
+    const msgs = await res.json();
+    const box = document.getElementById("messages");
+    box.innerHTML = msgs
+      .map(m => `<p><b>${m.author}</b> [${new Date(m.time).toLocaleTimeString()}]: ${m.content}</p>`)
+      .join("");
+  }
+
+  async function send() {
+    const author = document.getElementById("author").value;
+    const content = document.getElementById("content").value;
+    await fetch(backend + "/api/messages", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({author, content})
+    });
+    load();
+  }
+
+  setInterval(load, 3000);
+  load();
+</script>
+
+</body>
+</html>
+
